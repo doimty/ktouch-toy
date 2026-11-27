@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>K-TOUCH</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root {
+    --accent:#ff2d92;
+    --accent-soft:rgba(255,45,146,.16);
+    --accent-glow:rgba(255,45,146,.45);
+  }
+  body.diend { --accent:#2d9bff; --accent-soft:rgba(45,155,255,.16); --accent-glow:rgba(45,155,255,.45); }
+  html, body { height:100%; }
+  body {
+    background:#07070c;
+    color:#f2f2f7;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    overflow:hidden;
+    -webkit-user-select:none; user-select:none;
+  }
+  body::before {
+    content:""; position:fixed; inset:0; pointer-events:none;
+    background:
+      radial-gradient(600px 400px at 50% -10%, var(--accent-soft), transparent 70%),
+      radial-gradient(500px 500px at 90% 110%, rgba(120,90,255,.10), transparent 70%);
+  }
+  #app { position:relative; height:100%; display:flex; flex-direction:column; padding:calc(env(safe-area-inset-top,0px) + 14px) 18px calc(env(safe-area-inset-bottom,0px) + 14px); max-width:520px; margin:0 auto; }
+
+  /* ---------- header ---------- */
+  header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .brand { display:flex; align-items:baseline; gap:8px; }
+  .brand h1 { font-size:22px; font-weight:800; letter-spacing:.14em; }
+  .brand h1 span { color:var(--accent); }
+  .brand small { font-size:11px; color:#8e8e93; letter-spacing:.08em; }
+  .sound-btn {
+    width:36px; height:36px; border-radius:50%; border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.06); color:#f2f2f7; font-size:17px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .sound-btn.off { opacity:.45; }
+
+  /* ---------- mode switch ---------- */
+  .mode-switch {
+    display:flex; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08);
+    border-radius:12px; padding:3px; margin-bottom:16px;
+  }
+  .mode-switch button {
+    flex:1; border:0; background:transparent; color:#8e8e93; font-size:14px; font-weight:700;
+    letter-spacing:.06em; padding:9px 0; border-radius:9px; cursor:pointer;
+    transition:background .2s, color .2s;
+  }
+  .mode-switch button.active { background:var(--accent); color:#fff; box-shadow:0 4px 18px var(--accent-glow); }
+  .mode-switch button small { display:block; font-size:10px; font-weight:500; opacity:.75; letter-spacing:.04em; }
+
+  /* ---------- device ---------- */
+  #device {
+    border-radius:28px; padding:14px;
+    background:linear-gradient(160deg,#1c1c22,#0d0d12 60%);
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow:0 18px 44px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  #screen {
+    position:relative; border-radius:20px; overflow:hidden;
+    background:linear-gradient(180deg,#101018,#050508);
+    border:1px solid rgba(255,255,255,.07);
+    min-height:218px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:22px 16px;
+    transition:box-shadow .3s;
+  }
+  #screen::after {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px);
+  }
+  #screen.lit { box-shadow:0 0 0 1px var(--accent), 0 0 44px var(--accent-glow), inset 0 0 60px var(--accent-soft); }
+  #screen .emblem { width:84px; height:84px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin-bottom:12px; border:2px solid rgba(255,255,255,.25); box-shadow:0 0 24px var(--accent-glow); }
+  #screen .emblem svg { width:52px; height:52px; }
+  #screen .rider-en { font-size:24px; font-weight:800; letter-spacing:.10em; }
+  #screen .rider-zh { font-size:13px; color:#aeaeb8; margin-top:3px; letter-spacing:.24em; }
+  #screen .ffr { margin-top:14px; font-size:12px; font-weight:700; letter-spacing:.22em; color:var(--accent); text-transform:uppercase; }
+  #screen .ffr-name { font-size:19px; font-weight:800; letter-spacing:.06em; margin-top:4px; }
+  #screen .hint { font-size:13px; color:#6e6e78; letter-spacing:.08em; }
+  #screen .mode-tag { position:absolute; top:10px; left:12px; font-size:10px; font-weight:700; letter-spacing:.18em; color:#8e8e93; }
+  #screen .card-tag { position:absolute; top:10px; right:12px; font-size:10px; font-weight:700; letter-spacing:.14em; color:var(--accent); }
+  #flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
+  #flash.go { animation:flash .55s ease-out; }
+  @keyframes flash { 0%{opacity:0} 12%{opacity:.95} 100%{opacity:0} }
+  #screen.shake { animation:shake .4s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 50%{transform:translateX(7px)} 75%{transform:translateX(-4px)} }
+  #screen .sweep { position:absolute; inset:-40% -20%; background:linear-gradient(105deg, transparent 40%, rgba(255,255,255,.35) 50%, transparent 60%); transform:translateX(-120%); pointer-events:none; }
+  #screen .sweep.go { animation:sweep .7s ease-out; }
+  @keyframes sweep { to { transform:translateX(120%); } }
+
+  /* slot + touch button */
+  #slot {
+    margin-top:12px; border-radius:14px; border:1px dashed rgba(255,255,255,.18);
+    min-height:46px; display:flex; align-items:center; justify-content:center; gap:8px;
+    font-size:12px; letter-spacing:.14em; color:#8e8e93; padding:8px 10px;
+  }
+  #slot.filled { border-style:solid; border-color:var(--accent); color:#fff; background:var(--accent-soft); }
+  #slot .dot { width:8px; height:8px; border-radius:50%; background:var(--accent); box-shadow:0 0 10px var(--accent-glow); }
+  #touchBtn {
+    width:100%; margin-top:12px; border:0; border-radius:16px; padding:15px 0;
+    background:var(--accent); color:#fff; font-size:17px; font-weight:800; letter-spacing:.24em;
+    box-shadow:0 8px 26px var(--accent-glow); cursor:pointer;
+    transition:transform .08s, filter .2s;
+  }
+  #touchBtn:active { transform:scale(.97); }
+  #touchBtn:disabled { filter:grayscale(.7) brightness(.6); box-shadow:none; }
+  #touchBtn small { display:block; font-size:10px; font-weight:600; letter-spacing:.3em; opacity:.8; margin-top:2px; }
+
+  /* ---------- cards ---------- */
+  .section-label { margin:18px 2px 8px; font-size:12px; font-weight:700; letter-spacing:.2em; color:#8e8e93; }
+  #cards { display:flex; gap:10px; overflow-x:auto; padding:4px 2px 12px; scrollbar-width:none; }
+  #cards::-webkit-scrollbar { display:none; }
+  .card {
+    flex:0 0 108px; border-radius:18px; padding:12px 10px 11px; cursor:pointer;
+    border:1px solid rgba(255,255,255,.12); position:relative; overflow:hidden;
+    transition:transform .15s, box-shadow .2s, border-color .2s;
+  }
+  .card:active { transform:scale(.96); }
+  .card.selected { border-color:#fff; box-shadow:0 0 0 1px #fff, 0 8px 26px var(--accent-glow); transform:translateY(-3px); }
+  .card .emblem { width:52px; height:52px; border-radius:50%; background:rgba(0,0,0,.28); border:1.5px solid rgba(255,255,255,.35); display:flex; align-items:center; justify-content:center; margin:0 auto 9px; }
+  .card .emblem svg { width:32px; height:32px; }
+  .card .name { font-size:14px; font-weight:800; letter-spacing:.04em; text-align:center; }
+  .card .zh { font-size:11px; text-align:center; opacity:.85; margin-top:2px; letter-spacing:.14em; }
+  .card .tag { margin-top:8px; font-size:9px; font-weight:700; letter-spacing:.12em; text-align:center; opacity:.75; text-transform:uppercase; }
+  .card .check { position:absolute; top:7px; right:7px; width:18px; height:18px; border-radius:50%; background:#fff; color:#000; font-size:11px; font-weight:800; display:none; align-items:center; justify-content:center; }
+  .card.selected .check { display:flex; }
+
+  /* ---------- log ---------- */
+  #log { flex:1; overflow-y:auto; padding:2px; }
+  #log .empty { font-size:12px; color:#6e6e78; text-align:center; padding:14px 0; letter-spacing:.08em; }
+  .log-row { display:flex; align-items:center; gap:10px; padding:9px 4px; border-bottom:1px solid rgba(255,255,255,.06); font-size:13px; }
+  .log-row .dot { width:9px; height:9px; border-radius:50%; flex:0 0 9px; }
+  .log-row .t { flex:1; }
+  .log-row .t b { font-weight:700; }
+  .log-row .t span { color:#8e8e93; }
+  .log-row time { font-size:11px; color:#6e6e78; }
+  footer { text-align:center; font-size:10px; color:#55555f; letter-spacing:.14em; padding-top:10px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><h1>K-TOUCH<span>.</span></h1><small>假面骑士触屏变身器</small></div>
+    <button class="sound-btn" id="soundBtn" title="音效开关">🔊</button>
+  </header>
+
+  <div class="mode-switch">
+    <button id="modeDecade" class="active">DECADE<small>帝骑 · 最终形态驾驭</small></button>
+    <button id="modeDiend">DIEND<small>帝骑 · 召唤骑士</small></button>
+  </div>
+
+  <div id="device">
+    <div id="screen">
+      <div class="mode-tag" id="modeTag">DECADE</div>
+      <div class="card-tag" id="cardTag"></div>
+      <div id="screenBody"><div class="hint">请选择一张骑士卡</div></div>
+      <div class="sweep" id="sweep"></div>
+      <div id="flash"></div>
+    </div>
+    <div id="slot"><span>卡槽空 · 点一张卡装入</span></div>
+    <button id="touchBtn">TOUCH<small id="touchSub">KAMEN RIDE</small></button>
+  </div>
+
+  <div class="section-label">骑士卡 · RIDER CARDS</div>
+  <div id="cards"></div>
+
+  <div class="section-label">变身记录 · HISTORY</div>
+  <div id="log"><div class="empty">还没有变身记录</div></div>
+
+  <footer>K-TOUCH FAN REMAKE · 非官方同人作品</footer>
+</div>
+
+<script>
+const RIDERS = [
+  { id:'kuuga',  en:'KUUGA',  zh:'空我',    color:'#e60012', grad:'linear-gradient(160deg,#ff2e4d,#8f0010)', ffr:'GOURAM',      ffrZh:'古朗姆',    icon:'beetle' },
+  { id:'agito',  en:'AGITO',  zh:'亚极陀',  color:'#f5a623', grad:'linear-gradient(160deg,#ffcf5c,#9a6200)', ffr:'TORNADOR',    ffrZh:'龙卷风',    icon:'flame' },
+  { id:'ryuki',  en:'RYUKI',  zh:'龙骑',    color:'#c8102e', grad:'linear-gradient(160deg,#f04444,#6e0010)', ffr:'DRAGREDER',   ffrZh:'无双龙',    icon:'dragon' },
+  { id:'faiz',   en:'FAIZ',   zh:'555',     color:'#c8c8d0', grad:'linear-gradient(160deg,#e8e8f0,#5a5a68)', ffr:'FAIZ BLASTER',ffrZh:'爆裂者',    icon:'555' },
+  { id:'blade',  en:'BLADE',  zh:'剑',      color:'#2f7fe0', grad:'linear-gradient(160deg,#4da3ff,#0a3d91)', ffr:'KING ROUZER', ffrZh:'帝王醒剑',  icon:'spade' },
+  { id:'hibiki', en:'HIBIKI', zh:'响鬼',    color:'#9b30a8', grad:'linear-gradient(160deg,#c65cd6,#4d0a5e)', ffr:'ONGEKIKO',    ffrZh:'音击鼓',    icon:'drum' },
+  { id:'kabuto', en:'KABUTO', zh:'甲斗',    color:'#d7000f', grad:'linear-gradient(160deg,#ff3346,#7a0009)', ffr:'ZECTER',      ffrZh:'甲斗虫',    icon:'beetle2' },
+  { id:'deno',   en:'DEN-O',  zh:'电王',    color:'#f39800', grad:'linear-gradient(160deg,#ffc24d,#8a5200)', ffr:'DENLINER',    ffrZh:'电班列',    icon:'train' },
+  { id:'kiva',   en:'KIVA',   zh:'月骑',    color:'#7a0d1e', grad:'linear-gradient(160deg,#b01e32,#3d050d)', ffr:'ZANVAT SWORD',ffrZh:'魔皇剑',    icon:'bat' },
+  { id:'decade', en:'DECADE', zh:'帝骑',    color:'#ff2d92', grad:'linear-gradient(160deg,#ff5db1,#8f0050)', ffr:'COMPLETE FORM',ffrZh:'完全形态', icon:'barcode' },
+  { id:'diend',  en:'DIEND',  zh:'帝骑',    color:'#2d9bff', grad:'linear-gradient(160deg,#6db9ff,#004a94)', ffr:'DIENDRIVER',  ffrZh:'帝骑枪',    icon:'cross' },
+];
+
+const ICONS = {
+  beetle:  '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M12 8c-2.5 0-4 1.8-4 4.5S9.5 18 12 18s4-2.7 4-5.5S14.5 8 12 8Z"/><path d="M12 8V4M9 5.5 7 3M15 5.5 17 3M8 12H4.5M16 12h3.5M9 17l-2 3M15 17l2 3"/></svg>',
+  flame:   '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2c1 3-2 4.5-2 7 0 1.5 1 2.5 2 2.5S14 10 14 8.5c2 1.5 3 3.5 3 5.5a5 5 0 1 1-10 0c0-4 3-6 5-12Z"/></svg>',
+  dragon:  '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16c3-1 4-4 4-7l3-3 3 3c0 3 1 6 4 7-1 3-3 5-6 5s-7-2-8-5Z"/><circle cx="10" cy="10" r=".9" fill="#fff"/><circle cx="14" cy="10" r=".9" fill="#fff"/></svg>',
+  '555':   '<svg viewBox="0 0 24 24" fill="none"><text x="12" y="17" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" font-family="Arial">555</text></svg>',
+  spade:   '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3c2.5 3 6 5.5 6 9a3.6 3.6 0 0 1-6 2.6c.3 1.5 1 3 2 4.4H10c1-1.4 1.7-2.9 2-4.4A3.6 3.6 0 0 1 6 12c0-3.5 3.5-6 6-9Z"/></svg>',
+  drum:    '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="13" rx="8" ry="5.5"/><path d="M4 13h16M12 7.5v-3M6 4l2 2M18 4l-2 2"/></svg>',
+  beetle2: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M12 9c-2.2 0-3.5 1.6-3.5 4s1.3 5 3.5 5 3.5-2.6 3.5-5-1.3-4-3.5-4Z"/><path d="M12 9 9 4M12 9l3-5M8.5 13H5M15.5 13H19M10 18l-1.5 3M14 18l1.5 3"/></svg>',
+  train:   '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 10h12M9 20l-1.5 2M15 20l1.5 2M9.5 6.5h.01M14.5 6.5h.01"/></svg>',
+  bat:     '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 8c-1-2-3-3-5-2.5C5 6 3 8 2.5 10c2-.5 3.5 0 4.5 1.5C8 13 9 14 10 14.5c.8 2 1.5 3.5 2 5 .5-1.5 1.2-3 2-5 1-.5 2-1.5 3-3 1-1.5 2.5-2 4.5-1.5C21 8 19 6 17 5.5 15 5 13 6 12 8Z"/></svg>',
+  barcode: '<svg viewBox="0 0 24 24" fill="#fff"><rect x="4" y="5" width="2" height="14"/><rect x="8" y="5" width="1" height="14"/><rect x="11" y="5" width="3" height="14"/><rect x="16" y="5" width="1.5" height="14"/><rect x="19" y="5" width="1" height="14"/></svg>',
+  cross:   '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>',
+};
+
+let mode = 'decade';       // 'decade' | 'diend'
+let selected = null;       // rider id
+let busy = false;
+let soundOn = true;
+let audioCtx = null;
+
+const $ = s => document.querySelector(s);
+const screen = $('#screen'), screenBody = $('#screenBody'), slot = $('#slot'),
+      touchBtn = $('#touchBtn'), touchSub = $('#touchSub'), modeTag = $('#modeTag'),
+      cardTag = $('#cardTag'), flash = $('#flash'), sweep = $('#sweep');
+
+function ac() { if (!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); if (audioCtx.state==='suspended') audioCtx.resume(); return audioCtx; }
+function tone(freq, t0, dur, type='sine', vol=.18) {
+  if (!soundOn) return;
+  const ctx = ac(), o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, ctx.currentTime + t0);
+  g.gain.setValueAtTime(0, ctx.currentTime + t0);
+  g.gain.linearRampToValueAtTime(vol, ctx.currentTime + t0 + .02);
+  g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + t0 + dur);
+  o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + t0); o.stop(ctx.currentTime + t0 + dur + .05);
+}
+function playClick() { tone(880, 0, .09, 'triangle', .12); tone(1320, .04, .07, 'sine', .08); }
+function playHenshin() {
+  if (!soundOn) return;
+  const ctx = ac(), now = ctx.currentTime;
+  // rising sweep
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(180, now); o.frequency.exponentialRampToValueAtTime(1400, now + .55);
+  g.gain.setValueAtTime(.0001, now); g.gain.linearRampToValueAtTime(.12, now + .08); g.gain.exponentialRampToValueAtTime(.0001, now + .6);
+  o.connect(g).connect(ctx.destination); o.start(now); o.stop(now + .65);
+  // impact + chime
+  tone(220, .55, .5, 'sine', .22); tone(330, .55, .5, 'sine', .16);
+  [523, 659, 784, 1046].forEach((f, i) => tone(f, .62 + i * .09, .5, 'triangle', .14));
+  tone(1568, 1.0, .6, 'sine', .08);
+}
+
+function riderById(id) { return RIDERS.find(r => r.id === id); }
+
+function renderCards() {
+  $('#cards').innerHTML = RIDERS.map(r => `
+    <div class="card ${selected===r.id?'selected':''}" data-id="${r.id}" style="background:${r.grad}">
+      <div class="check">✓</div>
+      <div class="emblem">${ICONS[r.icon]}</div>
+      <div class="name">${r.en}</div>
+      <div class="zh">${r.zh}</div>
+      <div class="tag">${mode==='decade' ? 'Final Form Ride' : 'Kamen Ride'}</div>
+    </div>`).join('');
+  document.querySelectorAll('.card').forEach(c => c.addEventListener('click', () => selectCard(c.dataset.id)));
+}
+
+function selectCard(id) {
+  if (busy) return;
+  selected = id;
+  const r = riderById(id);
+  playClick();
+  renderCards();
+  document.querySelector(`.card[data-id="${id}"]`)?.scrollIntoView({ behavior:'smooth', inline:'center', block:'nearest' });
+  slot.classList.add('filled');
+  slot.innerHTML = `<span class="dot" style="background:${r.color}"></span><span>${r.en} · ${r.zh} 已装入</span>`;
+  cardTag.textContent = 'CARD LOADED';
+  screen.classList.add('lit');
+  screenBody.innerHTML = `
+    <div class="emblem" style="background:${r.grad}">${ICONS[r.icon]}</div>
+    <div class="rider-en">${r.en}</div>
+    <div class="rider-zh">${r.zh}</div>
+    <div class="ffr">${mode==='decade' ? 'Final Form Ride' : 'Kamen Ride'}</div>
+    <div class="ffr-name">${r.ffr} · ${r.ffrZh}</div>`;
+  touchBtn.disabled = false;
+}
+
+function setMode(m) {
+  if (busy) return;
+  mode = m;
+  document.body.classList.toggle('diend', m === 'diend');
+  $('#modeDecade').classList.toggle('active', m === 'decade');
+  $('#modeDiend').classList.toggle('active', m === 'diend');
+  modeTag.textContent = m.toUpperCase();
+  touchSub.textContent = m === 'decade' ? 'FINAL FORM RIDE' : 'SUMMON RIDER';
+  renderCards();
+  if (selected) selectCard(selected);
+}
+
+function activate() {
+  if (busy) return;
+  if (!selected) {
+    screen.classList.remove('shake'); void screen.offsetWidth; screen.classList.add('shake');
+    return;
+  }
+  busy = true; touchBtn.disabled = true;
+  const r = riderById(selected);
+  playHenshin();
+  flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
+  sweep.classList.remove('go'); void sweep.offsetWidth; sweep.classList.add('go');
+  screen.classList.add('lit');
+  setTimeout(() => {
+    screenBody.innerHTML = `
+      <div class="emblem" style="background:${r.grad}; transform:scale(1.12)">${ICONS[r.icon]}</div>
+      <div class="rider-en" style="font-size:28px">${mode==='decade' ? 'FINAL FORM RIDE' : 'KAMEN RIDE'}</div>
+      <div class="ffr-name" style="font-size:23px; color:${r.color==='#c8c8d0'?'#fff':r.color}">${r.ffr}</div>
+      <div class="rider-zh" style="margin-top:6px">${r.en} · ${r.zh} · ${r.ffrZh}</div>`;
+    addLog(r);
+    busy = false; touchBtn.disabled = false;
+  }, 650);
+}
+
+function addLog(r) {
+  const log = $('#log');
+  if (log.querySelector('.empty')) log.innerHTML = '';
+  const now = new Date();
+  const time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+  const row = document.createElement('div');
+  row.className = 'log-row';
+  row.innerHTML = `<span class="dot" style="background:${r.color}"></span>
+    <div class="t"><b>${mode==='decade' ? 'FINAL FORM RIDE' : 'KAMEN RIDE'}</b> <span>· ${r.en} ${r.ffr}（${r.ffrZh}）</span></div>
+    <time>${time}</time>`;
+  log.prepend(row);
+}
+
+$('#modeDecade').addEventListener('click', () => setMode('decade'));
+$('#modeDiend').addEventListener('click', () => setMode('diend'));
+touchBtn.addEventListener('click', activate);
+$('#soundBtn').addEventListener('click', () => {
+  soundOn = !soundOn;
+  $('#soundBtn').textContent = soundOn ? '🔊' : '🔇';
+  $('#soundBtn').classList.toggle('off', !soundOn);
+  if (soundOn) playClick();
+});
+screen.addEventListener('click', () => { if (selected && !busy) activate(); });
+
+touchBtn.disabled = true;
+renderCards();
+</script>
+</body>
+</html>
