@@ -252,9 +252,10 @@ function onRider(id) {
 
 function onDcd() {
   if (busy) return;
-  if (state !== 0) { shake(); return; }
+  if (state !== 0) { shake(); snd('effect_touch.mp3'); return; }
   if (lit.size !== 9) {
     shake();
+    snd('effect_touch.mp3');
     setScreen(`还差 ${9 - lit.size} 位骑士`, '依次点亮 9 位骑士再按 DCD', false);
     return;
   }
