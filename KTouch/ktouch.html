@@ -283,11 +283,11 @@ function onDcd() {
     const r = riderById(selected);
     busy = true;
     snd('effect_diend.mp3');
-    setTimeout(() => snd(r.nameSnd), 350);
+    setTimeout(() => snd(r.nameSnd), 1400);
     doFlash();
     setScreen(`KAMEN RIDE ${r.en}`, `${r.zh} · 召唤！`, true);
     addLog('KAMEN RIDE', `${r.en} ${r.ffr}（${r.ffrZh}）· Diend 召唤`, r.color);
-    setTimeout(() => { busy = false; }, 1200);
+    setTimeout(() => { busy = false; }, 2700);
     return;
   }
   // decade DCD
@@ -342,7 +342,7 @@ function onF() {
 
 function onC() {
   if (busy) return;
-  playTouch(); snd('reset.mp3');
+  snd('reset.mp3');
   lit.clear(); selected = null; state = 0;
   setScreen(mode === 'decade' ? 'K-TOUCH' : 'DIEND K-TOUCH',
             mode === 'decade' ? '依次点亮 9 位骑士，再按 DCD' : '选择一位骑士，按 DIEND 召唤', false);
