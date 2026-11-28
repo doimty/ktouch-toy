@@ -7,155 +7,152 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   :root { --accent:#ff2d92; --accent-soft:rgba(255,45,146,.16); --accent-glow:rgba(255,45,146,.45); }
-  body.diend { --accent:#2d9bff; --accent-soft:rgba(45,155,255,.16); --accent-glow:rgba(45,155,255,.45); }
   html, body { height:100%; }
   body {
-    background:#07070c; color:#f2f2f7;
+    background:#050508; color:#f2f2f7;
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
     overflow:hidden; -webkit-user-select:none; user-select:none;
   }
   body::before {
     content:""; position:fixed; inset:0; pointer-events:none;
     background:
-      radial-gradient(600px 400px at 50% -10%, var(--accent-soft), transparent 70%),
-      radial-gradient(500px 500px at 90% 110%, rgba(120,90,255,.10), transparent 70%);
+      radial-gradient(600px 420px at 50% -10%, rgba(255,45,146,.14), transparent 70%),
+      radial-gradient(500px 500px at 90% 110%, rgba(120,90,255,.08), transparent 70%);
   }
-  #app { position:relative; height:100%; display:flex; flex-direction:column; padding:calc(env(safe-area-inset-top,0px) + 14px) 18px calc(env(safe-area-inset-bottom,0px) + 14px); max-width:520px; margin:0 auto; }
+  #app { position:relative; height:100%; display:flex; align-items:center; justify-content:center; padding:calc(env(safe-area-inset-top,0px) + 10px) 14px calc(env(safe-area-inset-bottom,0px) + 10px); }
 
-  header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  /* ===== The K-Touch device ===== */
+  #device {
+    width:100%; max-width:430px; max-height:100%; overflow-y:auto;
+    border-radius:34px; padding:18px 16px 16px;
+    background:linear-gradient(165deg,#232329,#0c0c11 55%,#08080b);
+    border:1px solid rgba(255,45,146,.28);
+    box-shadow:0 24px 60px rgba(0,0,0,.75), 0 0 0 1px rgba(0,0,0,.6), 0 0 44px rgba(255,45,146,.14), inset 0 1px 0 rgba(255,255,255,.09);
+  }
+  .device-top { display:flex; align-items:center; justify-content:space-between; margin:2px 4px 12px; }
   .brand { display:flex; align-items:baseline; gap:8px; }
-  .brand h1 { font-size:22px; font-weight:800; letter-spacing:.14em; }
+  .brand h1 { font-size:21px; font-weight:800; letter-spacing:.16em; color:#fff; }
   .brand h1 span { color:var(--accent); }
-  .brand small { font-size:11px; color:#8e8e93; letter-spacing:.08em; }
+  .brand small { font-size:10px; color:#8e8e93; letter-spacing:.14em; }
   .hdr-btns { display:flex; gap:8px; }
   .icon-btn {
-    width:36px; height:36px; border-radius:50%; border:1px solid rgba(255,255,255,.14);
-    background:rgba(255,255,255,.06); color:#f2f2f7; font-size:16px; cursor:pointer;
+    width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.06); color:#f2f2f7; font-size:15px; cursor:pointer;
     display:flex; align-items:center; justify-content:center;
   }
   .icon-btn.off { opacity:.4; }
 
-  .mode-switch { display:flex; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:3px; margin-bottom:14px; }
-  .mode-switch button { flex:1; border:0; background:transparent; color:#8e8e93; font-size:14px; font-weight:700; letter-spacing:.06em; padding:9px 0; border-radius:9px; cursor:pointer; transition:background .2s, color .2s; }
-  .mode-switch button.active { background:var(--accent); color:#fff; box-shadow:0 4px 18px var(--accent-glow); }
-  .mode-switch button small { display:block; font-size:10px; font-weight:500; opacity:.75; letter-spacing:.04em; }
-
-  #device {
-    border-radius:28px; padding:14px;
-    background:linear-gradient(160deg,#1c1c22,#0d0d12 60%);
-    border:1px solid rgba(255,255,255,.10);
-    box-shadow:0 18px 44px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08);
-  }
-  .device-img { width:100%; border-radius:14px; display:block; margin-bottom:12px; border:1px solid rgba(255,255,255,.08); }
-
+  /* device screen (status display) */
   #screen {
-    position:relative; border-radius:16px; overflow:hidden;
-    background:linear-gradient(180deg,#101018,#050508);
+    position:relative; border-radius:18px; overflow:hidden;
+    background:linear-gradient(180deg,#121218,#060609);
     border:1px solid rgba(255,255,255,.07);
-    min-height:86px; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    text-align:center; padding:14px 12px; transition:box-shadow .3s;
+    box-shadow:inset 0 2px 12px rgba(0,0,0,.8);
+    min-height:88px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:16px 12px 14px; transition:box-shadow .3s;
   }
   #screen::after { content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px); }
   #screen.lit { box-shadow:0 0 0 1px var(--accent), 0 0 32px var(--accent-glow), inset 0 0 50px var(--accent-soft); }
-  #screen .mode-tag { position:absolute; top:8px; left:11px; font-size:10px; font-weight:700; letter-spacing:.18em; color:#8e8e93; }
-  #screen .state-tag { position:absolute; top:8px; right:11px; font-size:10px; font-weight:700; letter-spacing:.14em; color:var(--accent); }
-  #screenMsg { font-size:19px; font-weight:800; letter-spacing:.08em; }
-  #screenSub { font-size:12px; color:#aeaeb8; margin-top:4px; letter-spacing:.14em; }
+  #screen .state-tag { position:absolute; top:9px; right:12px; font-size:10px; font-weight:700; letter-spacing:.14em; color:var(--accent); }
+  #screen .mode-tag { position:absolute; top:9px; left:12px; font-size:10px; font-weight:700; letter-spacing:.18em; color:#8e8e93; }
+  #screenMsg { font-size:20px; font-weight:800; letter-spacing:.08em; margin-top:6px; }
+  #screenSub { font-size:12px; color:#aeaeb8; margin-top:4px; letter-spacing:.12em; }
   #screen.shake { animation:shake .4s; }
   @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 50%{transform:translateX(7px)} 75%{transform:translateX(-4px)} }
   #flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
   #flash.go { animation:flash .55s ease-out; }
   @keyframes flash { 0%{opacity:0} 12%{opacity:.95} 100%{opacity:0} }
 
-  #grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:9px; margin-top:12px; }
+  /* touchscreen: 9 rider icons on a dark glass screen */
+  #touch {
+    margin-top:14px; border-radius:20px; padding:12px;
+    background:linear-gradient(180deg,#0b0b10,#050508);
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:inset 0 2px 16px rgba(0,0,0,.85), inset 0 0 0 1px rgba(255,255,255,.03);
+  }
+  #grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
   .rider-btn {
-    border-radius:16px; border:1px solid rgba(255,255,255,.12); cursor:pointer;
-    background:rgba(255,255,255,.045); padding:11px 4px 9px; text-align:center;
+    border-radius:18px; border:1px solid rgba(255,255,255,.10); cursor:pointer;
+    background:rgba(255,255,255,.04); padding:12px 4px 10px; text-align:center;
     transition:transform .12s, box-shadow .2s, border-color .2s, background .2s; position:relative;
   }
-  .rider-btn:active { transform:scale(.95); }
+  .rider-btn:active { transform:scale(.94); }
   .rider-btn .crest {
-    width:52px; height:52px; border-radius:50%; margin:0 auto 7px;
-    background:rgba(0,0,0,.45); border:1.5px solid rgba(255,255,255,.22);
+    width:56px; height:56px; border-radius:50%; margin:0 auto 7px;
+    background:radial-gradient(circle at 50% 35%, rgba(255,255,255,.10), rgba(0,0,0,.55));
+    border:1.5px solid rgba(255,255,255,.20);
     display:flex; align-items:center; justify-content:center; overflow:hidden;
     transition:box-shadow .2s, border-color .2s;
   }
-  .rider-btn .crest img { width:40px; height:40px; object-fit:contain; }
-  .rider-btn .nm { font-size:12px; font-weight:800; letter-spacing:.05em; }
+  .rider-btn .crest img { width:44px; height:44px; object-fit:contain; }
+  .rider-btn .nm { font-size:12px; font-weight:800; letter-spacing:.06em; }
   .rider-btn .zh { font-size:10px; color:#8e8e93; margin-top:1px; letter-spacing:.18em; }
   .rider-btn .led {
-    position:absolute; top:7px; right:7px; width:9px; height:9px; border-radius:50%;
-    background:rgba(255,255,255,.18); transition:background .2s, box-shadow .2s;
+    position:absolute; top:8px; right:8px; width:9px; height:9px; border-radius:50%;
+    background:rgba(255,255,255,.16); transition:background .2s, box-shadow .2s;
   }
   .rider-btn.lit { border-color:var(--rc, #fff); background:var(--rc-soft, rgba(255,255,255,.08)); }
-  .rider-btn.lit .crest { border-color:var(--rc, #fff); box-shadow:0 0 16px var(--rc-glow, rgba(255,255,255,.4)); }
+  .rider-btn.lit .crest { border-color:var(--rc, #fff); box-shadow:0 0 18px var(--rc-glow, rgba(255,255,255,.4)); }
   .rider-btn.lit .led { background:var(--rc, #fff); box-shadow:0 0 10px var(--rc, #fff); }
-  .rider-btn.sel { border-color:#fff; box-shadow:0 0 0 1px #fff, 0 0 20px var(--rc-glow, rgba(255,255,255,.35)); }
+  .rider-btn.sel { border-color:#fff; box-shadow:0 0 0 1px #fff, 0 0 22px var(--rc-glow, rgba(255,255,255,.35)); }
   .rider-btn.sel .crest { border-color:#fff; }
 
-  #actions { display:flex; gap:9px; margin-top:12px; }
+  /* physical device buttons */
+  #actions { display:flex; gap:10px; margin-top:14px; }
   .act-btn {
-    flex:1; border:0; border-radius:14px; padding:12px 0; cursor:pointer;
-    font-size:15px; font-weight:800; letter-spacing:.12em; color:#fff;
-    background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.14);
+    flex:1; border:0; border-radius:16px; padding:13px 0 11px; cursor:pointer;
+    font-size:16px; font-weight:800; letter-spacing:.12em; color:#fff;
+    background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.06));
+    border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 4px 14px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12);
     transition:transform .08s, filter .2s; display:flex; flex-direction:column; align-items:center; gap:2px;
   }
   .act-btn:active { transform:scale(.96); }
   .act-btn small { font-size:9px; font-weight:600; letter-spacing:.2em; opacity:.75; }
-  .act-btn .crest-mini { width:26px; height:26px; object-fit:contain; }
-  .act-btn.primary { background:var(--accent); box-shadow:0 6px 20px var(--accent-glow); border-color:transparent; }
-  .act-btn:disabled { filter:grayscale(.7) brightness(.55); box-shadow:none; }
+  .act-btn .crest-mini { width:28px; height:28px; object-fit:contain; }
+  .act-btn.primary {
+    background:linear-gradient(180deg,#ff5aa5,#ff2d92);
+    box-shadow:0 8px 22px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,.35);
+    border-color:transparent;
+  }
+  .act-btn:disabled { filter:grayscale(.7) brightness(.5); box-shadow:none; }
   .act-btn.ready { animation:pulse 1s infinite; }
-  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 var(--accent-glow)} 50%{box-shadow:0 0 0 7px transparent} }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 var(--accent-glow)} 50%{box-shadow:0 0 0 8px transparent} }
 
-  .section-label { margin:16px 2px 8px; font-size:12px; font-weight:700; letter-spacing:.2em; color:#8e8e93; }
-  #log { flex:1; overflow-y:auto; padding:2px; }
-  #log .empty { font-size:12px; color:#6e6e78; text-align:center; padding:14px 0; letter-spacing:.08em; }
-  .log-row { display:flex; align-items:center; gap:10px; padding:9px 4px; border-bottom:1px solid rgba(255,255,255,.06); font-size:13px; }
-  .log-row .dot { width:9px; height:9px; border-radius:50%; flex:0 0 9px; }
-  .log-row .t { flex:1; }
-  .log-row .t b { font-weight:700; }
-  .log-row .t span { color:#8e8e93; }
-  .log-row time { font-size:11px; color:#6e6e78; }
-  footer { text-align:center; font-size:10px; color:#55555f; letter-spacing:.12em; padding-top:10px; }
+  .device-foot { text-align:center; font-size:10px; color:#55555f; letter-spacing:.16em; padding-top:12px; }
 </style>
 </head>
 <body>
 <div id="app">
-  <header>
-    <div class="brand"><h1>K-TOUCH<span>.</span></h1><small>假面骑士触屏变身器</small></div>
-    <div class="hdr-btns">
-      <button class="icon-btn off" id="bgmBtn" title="背景音乐">🎵</button>
-      <button class="icon-btn" id="soundBtn" title="音效开关">🔊</button>
-    </div>
-  </header>
-
-  <div class="mode-switch">
-    <button id="modeDecade" class="active">DECADE<small>帝骑 · 完全形态</small></button>
-    <button id="modeDiend">DIEND<small>帝骑 · 召唤骑士</small></button>
-  </div>
-
   <div id="device">
-    <img class="device-img" src="assets/icons/ktouch_background.png" alt="K-TOUCH">
+    <div class="device-top">
+      <div class="brand"><h1>K-TOUCH<span>.</span></h1><small>DECADE</small></div>
+      <div class="hdr-btns">
+        <button class="icon-btn off" id="bgmBtn" title="背景音乐">🎵</button>
+        <button class="icon-btn" id="soundBtn" title="音效开关">🔊</button>
+      </div>
+    </div>
+
     <div id="screen">
-      <div class="mode-tag" id="modeTag">DECADE</div>
+      <div class="mode-tag">DECADE</div>
       <div class="state-tag" id="stateTag">点亮 0 / 9</div>
       <div id="screenMsg">K-TOUCH</div>
       <div id="screenSub">依次点亮 9 位骑士，再按 DCD</div>
       <div id="flash"></div>
     </div>
-    <div id="grid"></div>
+
+    <div id="touch">
+      <div id="grid"></div>
+    </div>
+
     <div id="actions">
-      <button class="act-btn primary" id="btnDcd"><img class="crest-mini" id="dcdIcon" src="assets/icons/decade.png" alt=""><span id="dcdLabel">DCD</span><small id="dcdSub">FINAL KAMEN RIDE</small></button>
+      <button class="act-btn primary" id="btnDcd"><img class="crest-mini" src="assets/icons/decade.png" alt=""><span>DCD</span><small>FINAL KAMEN RIDE</small></button>
       <button class="act-btn" id="btnF" disabled>F<small>FINAL FORM RIDE</small></button>
       <button class="act-btn" id="btnC">C<small>RESET</small></button>
     </div>
+
+    <div class="device-foot">同人重制 · 音效与图标来自开源同人项目 · 仅供个人使用</div>
   </div>
-
-  <div class="section-label">变身记录 · HISTORY</div>
-  <div id="log"><div class="empty">还没有变身记录</div></div>
-
-  <footer>同人重制 · 音效与图标来自开源同人项目 · 仅供个人使用</footer>
 </div>
 
 <script>
@@ -172,10 +169,9 @@ const RIDERS = [
 ];
 const riderById = id => RIDERS.find(r => r.id === id);
 
-let mode = 'decade';        // 'decade' | 'diend'
-let state = 0;              // decade: 0=collect, 1=dcd show, 2=complete(select), 3=attack show
-let lit = new Set();        // lit rider ids (decade state 0)
-let selected = null;        // selected rider id (state 2 / diend)
+let state = 0;              // 0=collect, 1=dcd show, 2=complete(select), 3=attack show
+let lit = new Set();        // lit rider ids (state 0)
+let selected = null;        // selected rider id (state 2)
 let busy = false;
 let soundOn = true, bgmOn = false;
 let bgmAudio = null;
@@ -216,24 +212,9 @@ function renderGrid() {
       <div class="nm">${r.en}</div><div class="zh">${r.zh}</div>
     </div>`).join('');
   document.querySelectorAll('.rider-btn').forEach(b => b.addEventListener('click', () => onRider(b.dataset.id)));
-  const litCount = lit.size;
-  stateTag.textContent = mode === 'decade'
-    ? (state === 2 ? 'COMPLETE FORM' : `点亮 ${litCount} / 9`)
-    : (selected ? `已选 ${riderById(selected).en}` : '选择一位骑士');
-  btnF.disabled = !(mode === 'decade' && state === 2 && selected);
-  btnDcd.classList.toggle('ready', mode === 'decade' && state === 0 && lit.size === 9);
-}
-
-function addLog(title, detail, color) {
-  const log = $('#log');
-  if (log.querySelector('.empty')) log.innerHTML = '';
-  const now = new Date();
-  const time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
-  const row = document.createElement('div');
-  row.className = 'log-row';
-  row.innerHTML = `<span class="dot" style="background:${color || '#fff'}"></span>
-    <div class="t"><b>${title}</b> <span>${detail || ''}</span></div><time>${time}</time>`;
-  log.prepend(row);
+  stateTag.textContent = state === 2 ? 'COMPLETE FORM' : `点亮 ${lit.size} / 9`;
+  btnF.disabled = !(state === 2 && selected);
+  btnDcd.classList.toggle('ready', state === 0 && lit.size === 9);
 }
 
 function spiralLEDs(order, stepMs, done) {
@@ -252,13 +233,6 @@ function spiralLEDs(order, stepMs, done) {
 function onRider(id) {
   if (busy) return;
   const r = riderById(id);
-  if (mode === 'diend') {
-    selected = id; snd(r.nameSnd);
-    setScreen(`KAMEN RIDE ${r.en}`, `${r.zh} · 已选择，按 DIEND 召唤`, true);
-    renderGrid();
-    return;
-  }
-  // decade mode
   if (state === 0) {
     if (lit.has(id)) return;
     lit.add(id); snd(r.nameSnd);
@@ -278,19 +252,6 @@ function onRider(id) {
 
 function onDcd() {
   if (busy) return;
-  if (mode === 'diend') {
-    if (!selected) { shake(); setScreen('先选择一位骑士', '点一张骑士卡', false); return; }
-    const r = riderById(selected);
-    busy = true;
-    snd('effect_diend.mp3');
-    setTimeout(() => snd(r.nameSnd), 1400);
-    doFlash();
-    setScreen(`KAMEN RIDE ${r.en}`, `${r.zh} · 召唤！`, true);
-    addLog('KAMEN RIDE', `${r.en} ${r.ffr}（${r.ffrZh}）· Diend 召唤`, r.color);
-    setTimeout(() => { busy = false; }, 2700);
-    return;
-  }
-  // decade DCD
   if (state !== 0) { shake(); return; }
   if (lit.size !== 9) {
     shake();
@@ -319,20 +280,18 @@ function onDcd() {
   setTimeout(() => {
     state = 2; busy = false;
     setScreen('DECADE COMPLETE FORM', '帝骑完全形态 · 选一位骑士，按 F', true);
-    addLog('FINAL KAMEN RIDE', 'DECADE · 完全形态', '#ff2d92');
     renderGrid();
   }, 9000);
 }
 
 function onF() {
-  if (busy || mode !== 'decade' || state !== 2 || !selected) return;
+  if (busy || state !== 2 || !selected) return;
   const r = riderById(selected);
   busy = true; state = 3;
   snd(r.ffrSnd);
   setTimeout(() => snd('attack.mp3'), 4000);
   doFlash();
   setScreen('FINAL FORM RIDE', `${r.en} · ${r.ffr}（${r.ffrZh}）`, true);
-  addLog('FINAL FORM RIDE', `${r.en} ${r.ffr}（${r.ffrZh}）`, r.color);
   const order = ['faiz','hibiki','den-o','blade','kabuto','kiva','kuuga','agito','ryuki'];
   setTimeout(() => spiralLEDs(order, 130, () => {
     document.querySelectorAll('.rider-btn').forEach(b => b.classList.add('lit'));
@@ -344,29 +303,10 @@ function onC() {
   if (busy) return;
   snd('reset.mp3');
   lit.clear(); selected = null; state = 0;
-  setScreen(mode === 'decade' ? 'K-TOUCH' : 'DIEND K-TOUCH',
-            mode === 'decade' ? '依次点亮 9 位骑士，再按 DCD' : '选择一位骑士，按 DIEND 召唤', false);
+  setScreen('K-TOUCH', '依次点亮 9 位骑士，再按 DCD', false);
   renderGrid();
 }
 
-function setMode(m) {
-  if (busy) return;
-  mode = m;
-  document.body.classList.toggle('diend', m === 'diend');
-  $('#modeDecade').classList.toggle('active', m === 'decade');
-  $('#modeDiend').classList.toggle('active', m === 'diend');
-  $('#modeTag').textContent = m.toUpperCase();
-  $('#dcdIcon').src = m === 'decade' ? 'assets/icons/decade.png' : 'assets/icons/diend.png';
-  $('#dcdLabel').textContent = m === 'decade' ? 'DCD' : 'DIEND';
-  $('#dcdSub').textContent = m === 'decade' ? 'FINAL KAMEN RIDE' : 'SUMMON RIDER';
-  lit.clear(); selected = null; state = 0;
-  setScreen(m === 'decade' ? 'K-TOUCH' : 'DIEND K-TOUCH',
-            m === 'decade' ? '依次点亮 9 位骑士，再按 DCD' : '选择一位骑士，按 DIEND 召唤', false);
-  renderGrid();
-}
-
-$('#modeDecade').addEventListener('click', () => setMode('decade'));
-$('#modeDiend').addEventListener('click', () => setMode('diend'));
 btnDcd.addEventListener('click', onDcd);
 btnF.addEventListener('click', onF);
 btnC.addEventListener('click', onC);
