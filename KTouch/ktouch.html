@@ -253,7 +253,7 @@ function onRider(id) {
   if (busy) return;
   const r = riderById(id);
   if (mode === 'diend') {
-    selected = id; playTouch(); snd(r.nameSnd); snd('effect_cardin.mp3');
+    selected = id; snd(r.nameSnd);
     setScreen(`KAMEN RIDE ${r.en}`, `${r.zh} · 已选择，按 DIEND 召唤`, true);
     renderGrid();
     return;
@@ -261,7 +261,7 @@ function onRider(id) {
   // decade mode
   if (state === 0) {
     if (lit.has(id)) return;
-    lit.add(id); playTouch(); snd(r.nameSnd); snd('effect_cardin.mp3');
+    lit.add(id); snd(r.nameSnd);
     setScreen(`KAMEN RIDE ${r.en}`, `${r.zh} · 点亮 ${lit.size} / 9`, true);
     if (lit.size === 9) {
       snd('ring.mp3');
@@ -270,7 +270,7 @@ function onRider(id) {
     }
     renderGrid();
   } else if (state === 2) {
-    selected = id; playTouch(); snd(r.nameSnd);
+    selected = id; snd(r.nameSnd);
     setScreen(`KAMEN RIDE ${r.en}`, `${r.zh} · 按 F 触发最终形态驾驭`, true);
     renderGrid();
   }

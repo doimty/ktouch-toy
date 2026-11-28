@@ -24,16 +24,16 @@ jobs:
 
       - name: Package IPA
         run: |
-          rm -rf Payload KTouch_1.1.0_iphoneos-arm64.ipa
+          rm -rf Payload KTouch_1.1.1_iphoneos-arm64.ipa
           mkdir -p Payload
           cp -r build/Build/Products/Release-iphoneos/KTouch.app Payload/
-          zip -qr KTouch_1.1.0_iphoneos-arm64.ipa Payload
-          ls -la KTouch_1.1.0_iphoneos-arm64.ipa
-          unzip -l KTouch_1.1.0_iphoneos-arm64.ipa | head -20
+          zip -qr KTouch_1.1.1_iphoneos-arm64.ipa Payload
+          ls -la KTouch_1.1.1_iphoneos-arm64.ipa
+          unzip -l KTouch_1.1.1_iphoneos-arm64.ipa | head -20
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: KTouch_1.1.0_iphoneos-arm64
-          path: KTouch_1.1.0_iphoneos-arm64.ipa
+          name: KTouch_1.1.1_iphoneos-arm64
+          path: KTouch_1.1.1_iphoneos-arm64.ipa
           if-no-files-found: error
