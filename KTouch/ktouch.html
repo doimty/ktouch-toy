@@ -6,327 +6,365 @@
 <title>K-TOUCH</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  :root { --accent:#ff2d92; --accent-soft:rgba(255,45,146,.16); --accent-glow:rgba(255,45,146,.45); }
   html, body { height:100%; }
   body {
-    background:#050508; color:#f2f2f7;
-    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-    overflow:hidden; -webkit-user-select:none; user-select:none;
+    background:#050507; color:#e8e8ee; overflow:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC",sans-serif;
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
   }
-  body::before {
-    content:""; position:fixed; inset:0; pointer-events:none;
-    background:
-      radial-gradient(600px 420px at 50% -10%, rgba(255,45,146,.14), transparent 70%),
-      radial-gradient(500px 500px at 90% 110%, rgba(120,90,255,.08), transparent 70%);
+  :root {
+    --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
+    /* device width: fit both the screen width and (height minus hint row) */
+    --W: min(calc(100vw - var(--sl) - var(--sr) - 20px), calc((100vh - 46px) * 1.7), 1100px);
+    --pink:#ff1f8e; --pink-d:#c40a68;
   }
-  #app { position:relative; height:100%; display:flex; align-items:center; justify-content:center; padding:calc(env(safe-area-inset-top,0px) + 10px) 14px calc(env(safe-area-inset-bottom,0px) + 10px); }
+  #app { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+         padding:0 var(--sr) 0 var(--sl); }
 
-  /* ===== The K-Touch device ===== */
-  #device {
-    width:100%; max-width:430px; max-height:100%; overflow-y:auto;
-    border-radius:34px; padding:18px 16px 16px;
-    background:linear-gradient(165deg,#232329,#0c0c11 55%,#08080b);
-    border:1px solid rgba(255,45,146,.28);
-    box-shadow:0 24px 60px rgba(0,0,0,.75), 0 0 0 1px rgba(0,0,0,.6), 0 0 44px rgba(255,45,146,.14), inset 0 1px 0 rgba(255,255,255,.09);
-  }
-  .device-top { display:flex; align-items:center; justify-content:space-between; margin:2px 4px 12px; }
-  .brand { display:flex; align-items:baseline; gap:8px; }
-  .brand h1 { font-size:21px; font-weight:800; letter-spacing:.16em; color:#fff; }
-  .brand h1 span { color:var(--accent); }
-  .brand small { font-size:10px; color:#8e8e93; letter-spacing:.14em; }
-  .hdr-btns { display:flex; gap:8px; }
-  .icon-btn {
-    width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,255,255,.14);
-    background:rgba(255,255,255,.06); color:#f2f2f7; font-size:15px; cursor:pointer;
-    display:flex; align-items:center; justify-content:center;
-  }
-  .icon-btn.off { opacity:.4; }
+  /* ===== device shell ===== */
+  #device { position:relative; width:var(--W); aspect-ratio:1.7; }
+  #device.shake { animation:shake .4s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 50%{transform:translateX(8px)} 75%{transform:translateX(-4px)} }
 
-  /* device screen (status display) */
-  #screen {
-    position:relative; border-radius:18px; overflow:hidden;
-    background:linear-gradient(180deg,#121218,#060609);
-    border:1px solid rgba(255,255,255,.07);
-    box-shadow:inset 0 2px 12px rgba(0,0,0,.8);
-    min-height:88px; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    text-align:center; padding:16px 12px 14px; transition:box-shadow .3s;
-  }
-  #screen::after { content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px); }
-  #screen.lit { box-shadow:0 0 0 1px var(--accent), 0 0 32px var(--accent-glow), inset 0 0 50px var(--accent-soft); }
-  #screen .state-tag { position:absolute; top:9px; right:12px; font-size:10px; font-weight:700; letter-spacing:.14em; color:var(--accent); }
-  #screen .mode-tag { position:absolute; top:9px; left:12px; font-size:10px; font-weight:700; letter-spacing:.18em; color:#8e8e93; }
-  #screenMsg { font-size:20px; font-weight:800; letter-spacing:.08em; margin-top:6px; }
-  #screenSub { font-size:12px; color:#aeaeb8; margin-top:4px; letter-spacing:.12em; }
-  #screen.shake { animation:shake .4s; }
-  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 50%{transform:translateX(7px)} 75%{transform:translateX(-4px)} }
-  #flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
-  #flash.go { animation:flash .55s ease-out; }
-  @keyframes flash { 0%{opacity:0} 12%{opacity:.95} 100%{opacity:0} }
+  .wing { position:absolute; top:6%; bottom:6%; width:25%;
+    background:repeating-linear-gradient(180deg, #0b0b0d 0 4.2%, #1a1a1e 4.2% 4.8%, var(--pink) 4.8% 9.6%, var(--pink-d) 9.6% 10.2%);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.6); }
+  .wing.l { left:0; clip-path:polygon(16% 0,100% 0,100% 100%,16% 100%,4% 82%,0 64%,0 36%,4% 18%); border-radius:10px 0 0 10px; }
+  .wing.r { right:0; clip-path:polygon(0 0,84% 0,96% 18%,100% 36%,100% 64%,96% 82%,84% 100%,0 100%); border-radius:0 10px 10px 0; }
+  .wing::after { content:""; position:absolute; inset:0;
+    background:linear-gradient(90deg, rgba(0,0,0,.35), rgba(255,255,255,.08) 40%, rgba(0,0,0,.25)); }
 
-  /* touchscreen: 9 rider icons on a dark glass screen */
-  #touch {
-    margin-top:14px; border-radius:20px; padding:12px;
-    background:linear-gradient(180deg,#0b0b10,#050508);
-    border:1px solid rgba(255,255,255,.08);
-    box-shadow:inset 0 2px 16px rgba(0,0,0,.85), inset 0 0 0 1px rgba(255,255,255,.03);
-  }
-  #grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
-  .rider-btn {
-    border-radius:18px; border:1px solid rgba(255,255,255,.10); cursor:pointer;
-    background:rgba(255,255,255,.04); padding:12px 4px 10px; text-align:center;
-    transition:transform .12s, box-shadow .2s, border-color .2s, background .2s; position:relative;
-  }
-  .rider-btn:active { transform:scale(.94); }
-  .rider-btn .crest {
-    width:56px; height:56px; border-radius:50%; margin:0 auto 7px;
-    background:radial-gradient(circle at 50% 35%, rgba(255,255,255,.10), rgba(0,0,0,.55));
-    border:1.5px solid rgba(255,255,255,.20);
-    display:flex; align-items:center; justify-content:center; overflow:hidden;
-    transition:box-shadow .2s, border-color .2s;
-  }
-  .rider-btn .crest img { width:44px; height:44px; object-fit:contain; }
-  .rider-btn .nm { font-size:12px; font-weight:800; letter-spacing:.06em; }
-  .rider-btn .zh { font-size:10px; color:#8e8e93; margin-top:1px; letter-spacing:.18em; }
-  .rider-btn .led {
-    position:absolute; top:8px; right:8px; width:9px; height:9px; border-radius:50%;
-    background:rgba(255,255,255,.16); transition:background .2s, box-shadow .2s;
-  }
-  .rider-btn.lit { border-color:var(--rc, #fff); background:var(--rc-soft, rgba(255,255,255,.08)); }
-  .rider-btn.lit .crest { border-color:var(--rc, #fff); box-shadow:0 0 18px var(--rc-glow, rgba(255,255,255,.4)); }
-  .rider-btn.lit .led { background:var(--rc, #fff); box-shadow:0 0 10px var(--rc, #fff); }
-  .rider-btn.sel { border-color:#fff; box-shadow:0 0 0 1px #fff, 0 0 22px var(--rc-glow, rgba(255,255,255,.35)); }
-  .rider-btn.sel .crest { border-color:#fff; }
+  /* card slot on the left wing */
+  .slot { position:absolute; left:1.5%; top:41%; width:16%; height:18%; z-index:2;
+    background:linear-gradient(180deg,#000,#121216 50%,#000); border-radius:4px 40% 40% 4px;
+    box-shadow:inset 0 0 0 1px #2a2a30, 0 2px 6px rgba(0,0,0,.8); overflow:hidden; }
+  .slot .card { position:absolute; left:38%; top:14%; width:38%; height:72%; border-radius:0 50% 50% 0;
+    background:repeating-linear-gradient(180deg,#d9b24a 0 2px,#3a2c10 2px 4px);
+    opacity:.85; box-shadow:inset 0 0 6px rgba(0,0,0,.8); }
+  /* green LED on the right wing */
+  .gled { position:absolute; right:3.5%; top:47%; width:4.5%; height:6%; z-index:2; border-radius:3px;
+    background:linear-gradient(180deg,#5dff8a,#10a83a); box-shadow:0 0 0 2px #050505, 0 0 10px rgba(40,255,110,.55); }
+  .gled.dim { background:#0d4a1e; box-shadow:0 0 0 2px #050505; }
 
-  /* physical device buttons */
-  #actions { display:flex; gap:10px; margin-top:14px; }
-  .act-btn {
-    flex:1; border:0; border-radius:16px; padding:13px 0 11px; cursor:pointer;
-    font-size:16px; font-weight:800; letter-spacing:.12em; color:#fff;
-    background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.06));
-    border:1px solid rgba(255,255,255,.16);
-    box-shadow:0 4px 14px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12);
-    transition:transform .08s, filter .2s; display:flex; flex-direction:column; align-items:center; gap:2px;
-  }
-  .act-btn:active { transform:scale(.96); }
-  .act-btn small { font-size:9px; font-weight:600; letter-spacing:.2em; opacity:.75; }
-  .act-btn .crest-mini { width:28px; height:28px; object-fit:contain; }
-  .act-btn.primary {
-    background:linear-gradient(180deg,#ff5aa5,#ff2d92);
-    box-shadow:0 8px 22px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,.35);
-    border-color:transparent;
-  }
-  .act-btn:disabled { filter:grayscale(.7) brightness(.5); box-shadow:none; }
-  .act-btn.ready { animation:pulse 1s infinite; }
-  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 var(--accent-glow)} 50%{box-shadow:0 0 0 8px transparent} }
+  /* black glossy body */
+  .body { position:absolute; left:19%; right:19%; top:1.5%; bottom:1.5%; z-index:1;
+    border-radius:calc(var(--W) * .03);
+    background:linear-gradient(170deg,#26262b 0%,#0d0d10 18%,#060608 60%,#111115 100%);
+    box-shadow:0 0 0 1px #000, inset 0 1px 0 rgba(255,255,255,.12), 0 10px 30px rgba(0,0,0,.8); }
+  .vent { position:absolute; width:14%; height:2.2%;
+    background:repeating-linear-gradient(90deg,#bfbfc6 0 2px,#55555c 2px 4px); border-radius:2px; opacity:.8; }
+  .vent.tl { left:12%; top:2.5%; } .vent.tr { right:12%; top:2.5%; }
+  .vent.bl { left:12%; bottom:2.5%; } .vent.br { right:12%; bottom:2.5%; }
 
-  .device-foot { text-align:center; font-size:10px; color:#55555f; letter-spacing:.16em; padding-top:12px; }
+  .face { position:absolute; left:6%; right:6%; top:7%; bottom:7%;
+    border:1px solid rgba(200,200,210,.28); border-radius:calc(var(--W) * .018);
+    display:flex; flex-direction:column; align-items:center; }
+
+  /* status bar */
+  .status { width:88%; height:12%; display:flex; align-items:center; justify-content:space-between; }
+  .status .ic { height:62%; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0 2%; }
+  .status svg { height:100%; width:auto; display:block; }
+  .status .ic.off { opacity:.35; }
+  .status .ic.on svg { filter:drop-shadow(0 0 4px rgba(255,255,255,.8)); }
+  .dcdtag { font-weight:900; font-size:calc(var(--W) * .016); letter-spacing:.02em;
+    color:#000; background:#f1f1f4; padding:0 .35em; border-radius:2px; line-height:1.35; }
+
+  /* the touch screen */
+  .screen { position:relative; width:84%; flex:1; border-radius:calc(var(--W) * .01);
+    background:radial-gradient(120% 90% at 50% 40%, #121214, #030304 70%);
+    box-shadow:inset 0 0 0 1px #2c2c33, inset 0 3px 14px rgba(0,0,0,.9);
+    overflow:hidden; touch-action:none; }
+  .screen::after { content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(160deg, rgba(255,255,255,.07), transparent 38%); }
+  #grid { position:absolute; inset:5% 4%; display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(3,1fr); }
+  .cell { position:relative; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .glow { width:74%; height:74%; display:flex; align-items:center; justify-content:center; transition:filter .15s; }
+  /* crest PNGs are used as shapes only and recoloured with filters (no extra artwork needed) */
+  .crest { width:100%; height:100%; object-fit:contain; display:block; pointer-events:none;
+    filter:brightness(0) invert(9%) sepia(80%) saturate(4000%) hue-rotate(350deg) brightness(.6); transition:filter .15s, opacity .15s; }
+  .cell.lit .crest, .cell.dim .crest, .cell.ready .crest {
+    filter:brightness(0) invert(52%) sepia(96%) saturate(2600%) hue-rotate(2deg) brightness(104%) drop-shadow(0 0 1.5px #ffd84a); }
+  .cell.lit .glow, .cell.ready .glow { filter:drop-shadow(0 0 3px rgba(255,120,0,.95)) drop-shadow(0 0 10px rgba(255,60,0,.55)); }
+  .cell.dim .crest { opacity:.55; }
+  .cell.dim .glow { filter:drop-shadow(0 0 4px rgba(255,70,0,.35)); }
+  .cell.blink .glow { animation:blink .26s steps(1) infinite; }
+  .cell.ready .glow { animation:breathe .9s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity:.15; } }
+  @keyframes breathe { 50% { opacity:.45; } }
+  .cell:active .glow { transform:scale(.93); }
+
+  /* F / C keys */
+  .key svg { width:52%; height:52%; display:block; }
+  .key path { fill:#4a4a50; transition:fill .15s; }
+  .key.on path, .key.c path { fill:url(#keyGrad); }
+  .key.on .glow { filter:drop-shadow(0 0 5px rgba(255,255,255,.75)); }
+
+  #flash { position:absolute; inset:0; pointer-events:none; opacity:0;
+    background:radial-gradient(circle, #fff 0%, #ffd27a 40%, #ff5a00 100%); }
+  #flash.go { animation:flash .6s ease-out; }
+  @keyframes flash { 0%{opacity:0} 12%{opacity:.9} 100%{opacity:0} }
+
+  .label { height:11%; display:flex; align-items:center; font-weight:200;
+    font-size:calc(var(--W) * .026); letter-spacing:.55em; padding-left:.55em; color:#d8d8de; }
+
+  /* hint row under the device */
+  #hintRow { width:var(--W); display:flex; justify-content:space-between; align-items:center; gap:10px;
+    font-size:11px; letter-spacing:.1em; color:#8e8e96; min-height:16px; }
+  #hint { cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #hint.hidden { opacity:.25; }
+  .foot { color:#45454c; font-size:10px; white-space:nowrap; }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute">
+  <defs><linearGradient id="keyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8b8c0"/></linearGradient></defs>
+</svg>
 <div id="app">
   <div id="device">
-    <div class="device-top">
-      <div class="brand"><h1>K-TOUCH<span>.</span></h1><small>DECADE</small></div>
-      <div class="hdr-btns">
-        <button class="icon-btn off" id="bgmBtn" title="背景音乐">🎵</button>
-        <button class="icon-btn" id="soundBtn" title="音效开关">🔊</button>
+    <div class="wing l"></div>
+    <div class="slot"><div class="card"></div></div>
+    <div class="wing r"></div>
+    <div class="gled" id="gled"></div>
+
+    <div class="body">
+      <div class="vent tl"></div><div class="vent tr"></div><div class="vent bl"></div><div class="vent br"></div>
+      <div class="face">
+        <div class="status">
+          <div class="ic off" id="bgmBtn" title="背景音乐">
+            <svg viewBox="0 0 34 14"><g fill="#f1f1f4"><rect x="0" y="1" width="2.4" height="12"/><rect x="4.2" y="1" width="2.4" height="12"/><rect x="8.4" y="1" width="2.4" height="12"/><rect x="12.6" y="1" width="2.4" height="12"/><polygon points="16.5,1 33,7 16.5,13"/></g></svg>
+          </div>
+          <div class="ic" style="cursor:default"><span class="dcdtag">DCD</span></div>
+          <div class="ic" id="soundBtn" title="音效开关">
+            <svg viewBox="0 0 22 16"><g fill="#f1f1f4"><polygon points="0,5 4,5 9,1 9,15 4,11 0,11"/></g><g id="waves" stroke="#f1f1f4" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M12 5.5 Q13.6 8 12 10.5"/><path d="M15 3.5 Q18 8 15 12.5"/><path d="M18 1.5 Q22.2 8 18 14.5"/></g><g id="mute" stroke="#f1f1f4" stroke-width="1.8" stroke-linecap="round" style="display:none"><path d="M13 5 L19 11"/><path d="M19 5 L13 11"/></g></svg>
+          </div>
+          <div class="ic" style="cursor:default">
+            <svg viewBox="0 0 30 14"><rect x="1" y="1" width="25" height="12" rx="1.5" fill="none" stroke="#f1f1f4" stroke-width="1.6"/><rect x="26.5" y="4.5" width="2.5" height="5" fill="#f1f1f4"/><g fill="#f1f1f4"><rect x="4" y="3.5" width="3.6" height="7"/><rect x="9.2" y="3.5" width="3.6" height="7"/><rect x="14.4" y="3.5" width="3.6" height="7"/><rect x="19.6" y="3.5" width="3.6" height="7"/></g></svg>
+          </div>
+        </div>
+        <div class="screen" id="screen">
+          <div id="grid"></div>
+          <div id="flash"></div>
+        </div>
+        <div class="label">K-TOUCH</div>
       </div>
     </div>
-
-    <div id="screen">
-      <div class="mode-tag">DECADE</div>
-      <div class="state-tag" id="stateTag">点亮 0 / 9</div>
-      <div id="screenMsg">K-TOUCH</div>
-      <div id="screenSub">依次点亮 9 位骑士，再按 DCD</div>
-      <div id="flash"></div>
-    </div>
-
-    <div id="touch">
-      <div id="grid"></div>
-    </div>
-
-    <div id="actions">
-      <button class="act-btn primary" id="btnDcd"><img class="crest-mini" src="assets/icons/decade.png" alt=""><span>DCD</span><small>FINAL KAMEN RIDE</small></button>
-      <button class="act-btn" id="btnF" disabled>F<small>FINAL FORM RIDE</small></button>
-      <button class="act-btn" id="btnC">C<small>RESET</small></button>
-    </div>
-
-    <div class="device-foot">同人重制 · 音效与图标来自开源同人项目 · 仅供个人使用</div>
   </div>
+  <div id="hintRow"><span id="hint">依次点亮 9 位骑士，再点 DCD 徽章</span><span class="foot">同人重制 · 非官方 · 仅供个人使用</span></div>
 </div>
 
 <script>
 const RIDERS = [
-  { id:'kuuga',  en:'KUUGA',  zh:'空我',   color:'#e60012', ffr:'GOURAM',       ffrZh:'古朗姆',   nameSnd:'kuuga.mp3',  ffrSnd:'kamen-ride-ultimate.mp3' },
-  { id:'agito',  en:'AGITO',  zh:'亚极陀', color:'#f5a623', ffr:'TORNADOR',     ffrZh:'龙卷风',   nameSnd:'agito.mp3',  ffrSnd:'kamen-ride-shining.mp3' },
-  { id:'ryuki',  en:'RYUKI',  zh:'龙骑',   color:'#c8102e', ffr:'DRAGREDER',    ffrZh:'无双龙',   nameSnd:'ryuki.mp3',  ffrSnd:'kamen-ride-survive.mp3' },
-  { id:'faiz',   en:'FAIZ',   zh:'555',    color:'#d8d8e0', ffr:'FAIZ BLASTER', ffrZh:'爆裂者',   nameSnd:'faiz.mp3',   ffrSnd:'kamen-ride-blaster.mp3' },
-  { id:'blade',  en:'BLADE',  zh:'剑',     color:'#2f7fe0', ffr:'KING ROUZER',  ffrZh:'帝王醒剑', nameSnd:'blade.mp3',  ffrSnd:'kamen-ride-king.mp3' },
-  { id:'hibiki', en:'HIBIKI', zh:'响鬼',   color:'#9b30a8', ffr:'ONGEKIKO',     ffrZh:'音击鼓',   nameSnd:'hibiki.mp3', ffrSnd:'kamen-ride-armed.mp3' },
-  { id:'kabuto', en:'KABUTO', zh:'甲斗',   color:'#d7000f', ffr:'ZECTER',       ffrZh:'甲斗虫',   nameSnd:'kabuto.mp3', ffrSnd:'kamen-ride-hyper.mp3' },
-  { id:'den-o',  en:'DEN-O',  zh:'电王',   color:'#f39800', ffr:'DENLINER',     ffrZh:'电班列',   nameSnd:'den-o.mp3',  ffrSnd:'kamen-ride-rider.mp3' },
-  { id:'kiva',   en:'KIVA',   zh:'月骑',   color:'#a31328', ffr:'ZANVAT SWORD', ffrZh:'魔皇剑',   nameSnd:'kiva.mp3',   ffrSnd:'kamen-ride-emperor.mp3' },
+  { id:'kuuga',  en:'KUUGA',  zh:'空我',   ffr:'RISING ULTIMATE', nameSnd:'kuuga.mp3',  ffrSnd:'kamen-ride-ultimate.mp3' },
+  { id:'agito',  en:'AGITO',  zh:'亚极陀', ffr:'SHINING',         nameSnd:'agito.mp3',  ffrSnd:'kamen-ride-shining.mp3' },
+  { id:'ryuki',  en:'RYUKI',  zh:'龙骑',   ffr:'SURVIVE',         nameSnd:'ryuki.mp3',  ffrSnd:'kamen-ride-survive.mp3' },
+  { id:'faiz',   en:'FAIZ',   zh:'555',    ffr:'BLASTER',         nameSnd:'faiz.mp3',   ffrSnd:'kamen-ride-blaster.mp3' },
+  { id:'blade',  en:'BLADE',  zh:'剑',     ffr:'KING',            nameSnd:'blade.mp3',  ffrSnd:'kamen-ride-king.mp3' },
+  { id:'hibiki', en:'HIBIKI', zh:'响鬼',   ffr:'ARMED',           nameSnd:'hibiki.mp3', ffrSnd:'kamen-ride-armed.mp3' },
+  { id:'kabuto', en:'KABUTO', zh:'甲斗',   ffr:'HYPER',           nameSnd:'kabuto.mp3', ffrSnd:'kamen-ride-hyper.mp3' },
+  { id:'den-o',  en:'DEN-O',  zh:'电王',   ffr:'LINER',           nameSnd:'den-o.mp3',  ffrSnd:'kamen-ride-rider.mp3' },
+  { id:'kiva',   en:'KIVA',   zh:'月骑',   ffr:'EMPEROR',         nameSnd:'kiva.mp3',   ffrSnd:'kamen-ride-emperor.mp3' },
 ];
+// real K-Touch screen, 4 columns x 3 rows
+const LAYOUT = ['kuuga','blade','faiz','F',
+                'agito','kabuto','hibiki','DCD',
+                'ryuki','kiva','den-o','C'];
 const riderById = id => RIDERS.find(r => r.id === id);
+const isRider = id => !!riderById(id);
 
-let state = 0;              // 0=collect, 1=dcd show, 2=complete(select), 3=attack show
-let lit = new Set();        // lit rider ids (state 0)
-let selected = null;        // selected rider id (state 2)
+let state = 0;              // 0=collect, 1=FKR show, 2=complete form (select), 3=summon show
+let lit = new Set();
+let selected = null;
 let busy = false;
-let soundOn = true, bgmOn = false;
-let bgmAudio = null;
-const audioCache = {};
+let soundOn = true, bgmOn = false, bgmAudio = null;
+const blinkTimers = {};
 
 const $ = s => document.querySelector(s);
-const screen = $('#screen'), screenMsg = $('#screenMsg'), screenSub = $('#screenSub'),
-      stateTag = $('#stateTag'), flash = $('#flash'),
-      btnDcd = $('#btnDcd'), btnF = $('#btnF'), btnC = $('#btnC');
+const device = $('#device'), grid = $('#grid'), flash = $('#flash'), hint = $('#hint'), gled = $('#gled');
 
+/* ---------- audio ---------- */
+const fxCache = {};
+function mkAudio(file) { const a = new Audio('assets/sounds/' + file); a.preload = 'auto'; return a; }
 function snd(file) {
   if (!soundOn) return;
-  try {
-    let a = audioCache[file];
-    if (!a) { a = new Audio('assets/sounds/' + file); a.preload = 'auto'; audioCache[file] = a; }
-    a.currentTime = 0; a.play().catch(() => {});
-  } catch (e) {}
+  try { let a = fxCache[file] || (fxCache[file] = mkAudio(file)); a.currentTime = 0; a.play().catch(() => {}); } catch (e) {}
 }
-function playTouch() { snd('effect_touch.mp3'); }
-function setScreen(msg, sub, litUp) {
-  screenMsg.textContent = msg; screenSub.textContent = sub || '';
-  screen.classList.toggle('lit', !!litUp);
+// rider-name voice: two channels played alternately (like CSM), so quick taps / slides don't cut each other off
+const VOICE = [{}, {}]; let voiceCh = 0;
+RIDERS.forEach(r => { VOICE[0][r.nameSnd] = mkAudio(r.nameSnd); VOICE[1][r.nameSnd] = mkAudio(r.nameSnd); });
+function voice(file) {
+  if (!soundOn) return;
+  const ch = VOICE[voiceCh]; voiceCh ^= 1;
+  Object.values(ch).forEach(a => { if (!a.paused) a.pause(); });
+  const a = ch[file] || (ch[file] = mkAudio(file));
+  try { a.currentTime = 0; a.play().catch(() => {}); } catch (e) {}
 }
+function stopVoices() { VOICE.forEach(ch => Object.values(ch).forEach(a => a.pause())); }
+
+/* ---------- build grid once ---------- */
+const keySvg = {
+  F: '<svg viewBox="0 0 32 32"><path d="M7 4 H27 V10 H14 V14.5 H24 V20 H14 V28 H7 Z"/></svg>',
+  C: '<svg viewBox="0 0 32 32"><path d="M27 4 H11 Q5 4 5 10 V22 Q5 28 11 28 H27 V22 H12 V10 H27 Z"/></svg>',
+};
+grid.innerHTML = LAYOUT.map(id => {
+  if (id === 'F' || id === 'C') return `<div class="cell key ${id.toLowerCase()}" data-id="${id}"><div class="glow">${keySvg[id]}</div></div>`;
+  const img = id === 'DCD' ? 'decade' : id;
+  return `<div class="cell" data-id="${id}"><div class="glow"><img class="crest" src="assets/icons/${img}.png" alt="" draggable="false"></div></div>`;
+}).join('');
+const cellEl = id => grid.querySelector(`.cell[data-id="${id}"]`);
+const riderCells = () => RIDERS.map(r => cellEl(r.id));
+
+function setHint(t) { hint.textContent = t; }
 function doFlash() { flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go'); }
-function shake() { screen.classList.remove('shake'); void screen.offsetWidth; screen.classList.add('shake'); }
-function hexA(hex, a) {
-  const n = parseInt(hex.slice(1), 16);
-  return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;
+function shake() { device.classList.remove('shake'); void device.offsetWidth; device.classList.add('shake'); }
+function clearShow() { riderCells().concat(cellEl('DCD')).forEach(c => c.classList.remove('lit','dim','blink','ready')); }
+
+function render() {
+  RIDERS.forEach(r => {
+    const c = cellEl(r.id);
+    c.classList.remove('lit','dim','ready');
+    if (state === 0 && lit.has(r.id)) c.classList.add('lit');
+    if (state === 2) c.classList.add(selected === r.id ? 'lit' : 'dim');
+  });
+  const d = cellEl('DCD');
+  d.classList.remove('lit','dim','ready','blink');
+  if (state === 0 && lit.size === 9) d.classList.add('ready');
+  if (state === 2) d.classList.add('lit');
+  cellEl('F').classList.toggle('on', state === 2 && !!selected);
+}
+function blink(id, ms) {
+  const c = cellEl(id); if (!c) return;
+  clearTimeout(blinkTimers[id]); c.classList.add('blink');
+  blinkTimers[id] = setTimeout(() => c.classList.remove('blink'), ms);
 }
 
-function renderGrid() {
-  $('#grid').innerHTML = RIDERS.map(r => `
-    <div class="rider-btn ${lit.has(r.id) ? 'lit' : ''} ${selected === r.id ? 'sel' : ''}"
-         data-id="${r.id}"
-         style="--rc:${r.color}; --rc-soft:${hexA(r.color, .14)}; --rc-glow:${hexA(r.color, .55)}">
-      <span class="led"></span>
-      <div class="crest"><img src="assets/icons/${r.id}.png" alt="${r.en}"></div>
-      <div class="nm">${r.en}</div><div class="zh">${r.zh}</div>
-    </div>`).join('');
-  document.querySelectorAll('.rider-btn').forEach(b => b.addEventListener('click', () => onRider(b.dataset.id)));
-  stateTag.textContent = state === 2 ? 'COMPLETE FORM' : `点亮 ${lit.size} / 9`;
-  btnF.disabled = !(state === 2 && selected);
-  btnDcd.classList.toggle('ready', state === 0 && lit.size === 9);
+/* ---------- show sequences (positions match the real 4x3 screen) ---------- */
+function setLit(ids) {
+  riderCells().forEach(c => c.classList.remove('lit','dim','blink'));
+  const list = ids === 'all' ? RIDERS.map(r => r.id) : ids === 'off' ? [] : ids;
+  list.forEach(id => cellEl(id)?.classList.add('lit'));
 }
-
-function spiralLEDs(order, stepMs, done) {
+function spiral(order, stepMs, rounds, done) {
   let i = 0;
   const tick = () => {
-    document.querySelectorAll('.rider-btn').forEach(b => b.classList.remove('sel'));
-    const el = document.querySelector(`.rider-btn[data-id="${order[i % order.length]}"]`);
-    if (el) el.classList.add('sel');
-    i++;
-    if (i < order.length * 2) setTimeout(tick, stepMs);
-    else { document.querySelectorAll('.rider-btn').forEach(b => b.classList.remove('sel')); renderGrid(); done && done(); }
+    setLit([order[i % order.length]]); i++;
+    if (i < order.length * rounds) setTimeout(tick, stepMs); else done && done();
   };
   tick();
 }
 
+/* ---------- actions ---------- */
 function onRider(id) {
   if (busy) return;
   const r = riderById(id);
   if (state === 0) {
     if (lit.has(id)) return;
-    lit.add(id); snd(r.nameSnd);
-    setScreen(`KAMEN RIDE ${r.en}`, `${r.zh} · 点亮 ${lit.size} / 9`, true);
+    lit.add(id); voice(r.nameSnd); render(); blink(id, 2000);
+    setHint(`${r.en} · ${r.zh} · 点亮 ${lit.size} / 9`);
     if (lit.size === 9) {
-      snd('ring.mp3');
-      setScreen('ALL 9 RIDERS LIT', '全部点亮 · 按 DCD 变身完全形态', true);
-      spiralLEDs(['kuuga','agito','ryuki','kiva','den-o','hibiki','faiz','blade','kabuto'], 110);
+      setTimeout(() => snd('ring.mp3'), 450);
+      RIDERS.forEach(x => blink(x.id, 1800));
+      setHint('9 位全亮 · 点 DCD 徽章变身完全形态');
     }
-    renderGrid();
   } else if (state === 2) {
-    selected = id; snd(r.nameSnd);
-    setScreen(`KAMEN RIDE ${r.en}`, `${r.zh} · 按 F 触发最终形态驾驭`, true);
-    renderGrid();
+    selected = id; voice(r.nameSnd); render(); blink(id, 1200);
+    setHint(`${r.en} · ${r.zh} · 点 F 召唤最终形态`);
   }
 }
 
 function onDcd() {
   if (busy) return;
   if (state !== 0) { shake(); snd('effect_touch.mp3'); return; }
-  if (lit.size !== 9) {
-    shake();
-    snd('effect_touch.mp3');
-    setScreen(`还差 ${9 - lit.size} 位骑士`, '依次点亮 9 位骑士再按 DCD', false);
-    return;
-  }
-  busy = true; state = 1;
-  snd('final-kamen-ride-decade.mp3');
-  doFlash();
-  setScreen('FINAL KAMEN RIDE', 'DECADE · 完全形态', true);
-  lit.clear();
+  if (lit.size !== 9) { shake(); snd('effect_touch.mp3'); setHint(`还差 ${9 - lit.size} 位骑士`); return; }
+  busy = true; state = 1; stopVoices();
+  snd('final-kamen-ride-decade.mp3'); doFlash();
+  setHint('FINAL KAMEN RIDE · DECADE');
+  lit.clear(); clearShow();
+  cellEl('DCD').classList.add('lit');
   const seq = [
-    [0, 'all'], [2000, 'off'], [2500, 'all'], [3000, 'off'],
-    [3500, ['kuuga','blade','faiz']], [4000, ['agito','kabuto','hibiki']],
-    [4500, ['ryuki','kiva','den-o']], [5000, ['agito','kabuto','hibiki']],
-    [5500, ['kuuga','blade','faiz']], [6000, ['kabuto']], [6200, ['blade']],
-    [6400, ['faiz']], [6600, ['hibiki']], [6800, ['den-o']], [7000, ['kiva']],
-    [7200, ['ryuki']], [7400, ['agito']], [7600, ['kuuga']],
-    [7800, 'all'], [8000, 'off'], [8200, 'all'],
+    [0,'all'],[2000,'off'],[2500,'all'],[3000,'off'],
+    [3500,['kuuga','blade','faiz']],[4000,['agito','kabuto','hibiki']],
+    [4500,['ryuki','kiva','den-o']],[5000,['agito','kabuto','hibiki']],
+    [5500,['kuuga','blade','faiz']],[6000,['kabuto']],[6200,['blade']],
+    [6400,['faiz']],[6600,['hibiki']],[6800,['den-o']],[7000,['kiva']],
+    [7200,['ryuki']],[7400,['agito']],[7600,['kuuga']],
+    [7800,'all'],[8000,'off'],[8200,'all'],
   ];
-  seq.forEach(([t, what]) => setTimeout(() => {
-    document.querySelectorAll('.rider-btn').forEach(b => b.classList.remove('lit','sel'));
-    if (what === 'all') document.querySelectorAll('.rider-btn').forEach(b => b.classList.add('lit'));
-    else if (Array.isArray(what)) what.forEach(id => document.querySelector(`.rider-btn[data-id="${id}"]`)?.classList.add('lit'));
-  }, t));
+  seq.forEach(([t, what]) => setTimeout(() => setLit(what), t));
   setTimeout(() => {
-    state = 2; busy = false;
-    setScreen('DECADE COMPLETE FORM', '帝骑完全形态 · 选一位骑士，按 F', true);
-    renderGrid();
+    state = 2; busy = false; render();
+    setHint('DECADE COMPLETE FORM · 点一位骑士，再点 F');
   }, 9000);
 }
 
 function onF() {
-  if (busy || state !== 2 || !selected) return;
+  if (busy) return;
+  if (state !== 2 || !selected) { shake(); snd('effect_touch.mp3'); return; }
   const r = riderById(selected);
-  busy = true; state = 3;
-  snd(r.ffrSnd);
+  busy = true; state = 3; stopVoices();
+  snd(r.ffrSnd); doFlash();
+  setHint(`${r.en}! KAMEN RIDE: ${r.ffr}!`);
   setTimeout(() => snd('attack.mp3'), 4000);
-  doFlash();
-  setScreen('FINAL FORM RIDE', `${r.en} · ${r.ffr}（${r.ffrZh}）`, true);
-  const order = ['faiz','hibiki','den-o','blade','kabuto','kiva','kuuga','agito','ryuki'];
-  setTimeout(() => spiralLEDs(order, 130, () => {
-    document.querySelectorAll('.rider-btn').forEach(b => b.classList.add('lit'));
-    setTimeout(() => { state = 2; busy = false; renderGrid(); }, 800);
-  }), 4000);
+  setTimeout(() => spiral(['kabuto','blade','faiz','hibiki','den-o','kiva','ryuki','agito','kuuga'], 120, 2, () => {
+    setLit('all');
+    setTimeout(() => { state = 2; busy = false; render(); setHint('DECADE COMPLETE FORM · 点一位骑士，再点 F'); }, 800);
+  }), 3200);
 }
 
 function onC() {
   if (busy) return;
   snd('reset.mp3');
-  lit.clear(); selected = null; state = 0;
-  setScreen('K-TOUCH', '依次点亮 9 位骑士，再按 DCD', false);
-  renderGrid();
+  Object.keys(blinkTimers).forEach(k => clearTimeout(blinkTimers[k]));
+  lit.clear(); selected = null; state = 0; clearShow(); render();
+  setHint('依次点亮 9 位骑士，再点 DCD 徽章');
 }
 
-btnDcd.addEventListener('click', onDcd);
-btnF.addEventListener('click', onF);
-btnC.addEventListener('click', onC);
+function activate(id) {
+  if (isRider(id)) onRider(id);
+  else if (id === 'DCD') onDcd();
+  else if (id === 'F') onF();
+  else if (id === 'C') onC();
+}
+
+/* ---------- touch: tap any cell, slide across rider crests to light them in one stroke ---------- */
+const strokes = new Map(); // pointerId -> last cell id
+function cellAt(x, y) { const el = document.elementFromPoint(x, y); const c = el && el.closest && el.closest('.cell'); return c ? c.dataset.id : null; }
+grid.addEventListener('pointerdown', e => {
+  const id = cellAt(e.clientX, e.clientY); if (!id) return;
+  e.preventDefault(); strokes.set(e.pointerId, id); activate(id);
+});
+grid.addEventListener('pointermove', e => {
+  if (!strokes.has(e.pointerId)) return;
+  const id = cellAt(e.clientX, e.clientY);
+  if (!id || id === strokes.get(e.pointerId)) return;
+  strokes.set(e.pointerId, id);
+  if (state === 0 && isRider(id)) onRider(id); // slide only lights riders; keys need a deliberate tap
+});
+['pointerup','pointercancel','pointerleave'].forEach(t => grid.addEventListener(t, e => strokes.delete(e.pointerId)));
+
+/* ---------- status bar ---------- */
 $('#soundBtn').addEventListener('click', () => {
   soundOn = !soundOn;
-  $('#soundBtn').textContent = soundOn ? '🔊' : '🔇';
+  $('#waves').style.display = soundOn ? '' : 'none';
+  $('#mute').style.display = soundOn ? 'none' : '';
   $('#soundBtn').classList.toggle('off', !soundOn);
-  if (soundOn) playTouch();
+  if (!soundOn) stopVoices(); else snd('effect_touch.mp3');
 });
 $('#bgmBtn').addEventListener('click', () => {
   bgmOn = !bgmOn;
   $('#bgmBtn').classList.toggle('off', !bgmOn);
+  $('#bgmBtn').classList.toggle('on', bgmOn);
   if (bgmOn) {
     if (!bgmAudio) { bgmAudio = new Audio('assets/sounds/decade_bgm.mp3'); bgmAudio.loop = true; bgmAudio.volume = .5; }
     bgmAudio.play().catch(() => {});
   } else if (bgmAudio) bgmAudio.pause();
 });
+hint.addEventListener('click', () => {
+  const h = hint.classList.toggle('hidden');
+  try { localStorage.setItem('ktouch.hintHidden', h ? '1' : '0'); } catch (e) {}
+});
+try { if (localStorage.getItem('ktouch.hintHidden') === '1') hint.classList.add('hidden'); } catch (e) {}
 
-renderGrid();
+render();
 </script>
 </body>
 </html>
