@@ -181,24 +181,57 @@ const blinkTimers = {};
 const $ = s => document.querySelector(s);
 const device = $('#device'), grid = $('#grid'), flash = $('#flash'), hint = $('#hint'), gled = $('#gled');
 
-/* ---------- audio ---------- */
-const fxCache = {};
-function mkAudio(file) { const a = new Audio('assets/sounds/' + file); a.preload = 'auto'; return a; }
-function snd(file) {
-  if (!soundOn) return;
-  try { let a = fxCache[file] || (fxCache[file] = mkAudio(file)); a.currentTime = 0; a.play().catch(() => {}); } catch (e) {}
+/* ---------- audio ----------
+   Web Audio buffers: decoded once, each play is a cheap one-shot source node.
+   (Many <audio> elements + rapid pause/seek/play froze WKWebView on fast taps.) */
+const AC = window.AudioContext || window.webkitAudioContext;
+const ctx = AC ? new AC() : null;
+const master = ctx ? ctx.createGain() : null;
+if (master) master.connect(ctx.destination);
+const BUF = {}, LOADING = {}, FALLBACK = {};
+function decode(ab) {
+  return new Promise((ok, bad) => { const p = ctx.decodeAudioData(ab, ok, bad); if (p && p.then) p.then(ok, bad); });
 }
-// rider-name voice: two channels played alternately (like CSM), so quick taps / slides don't cut each other off
-const VOICE = [{}, {}]; let voiceCh = 0;
-RIDERS.forEach(r => { VOICE[0][r.nameSnd] = mkAudio(r.nameSnd); VOICE[1][r.nameSnd] = mkAudio(r.nameSnd); });
+function load(file) {
+  if (BUF[file]) return Promise.resolve(BUF[file]);
+  if (!ctx) return Promise.reject();
+  return LOADING[file] || (LOADING[file] = fetch('assets/sounds/' + file)
+    .then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    .then(decode).then(b => (BUF[file] = b))
+    .catch(e => { delete LOADING[file]; throw e; }));
+}
+function unlock() { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); }
+document.addEventListener('pointerdown', unlock, true);
+document.addEventListener('touchend', unlock, true);
+function fallbackPlay(file, vol) { // only if Web Audio is unavailable (e.g. opened from file://)
+  try {
+    const a = FALLBACK[file] || (FALLBACK[file] = Object.assign(new Audio('assets/sounds/' + file), { preload: 'auto' }));
+    a.volume = vol ?? 1; if (!a.paused) a.currentTime = 0; a.play().catch(() => {});
+    return { stop() { try { a.pause(); } catch (e) {} } };
+  } catch (e) { return null; }
+}
+function play(file, opt = {}) {
+  const b = BUF[file];
+  if (!b) { load(file).catch(() => {}); return fallbackPlay(file, opt.vol); }
+  unlock();
+  const src = ctx.createBufferSource(); src.buffer = b; src.loop = !!opt.loop;
+  let out = master;
+  if (opt.vol != null && opt.vol !== 1) { out = ctx.createGain(); out.gain.value = opt.vol; out.connect(master); }
+  src.connect(out); src.start(0);
+  return { src, stop() { try { src.stop(0); } catch (e) {} } };
+}
+function snd(file) { if (soundOn) play(file); }
+// rider-name voice: at most two overlapping (like the CSM's two channels), oldest is cut when a third starts
+let voices = [];
 function voice(file) {
   if (!soundOn) return;
-  const ch = VOICE[voiceCh]; voiceCh ^= 1;
-  Object.values(ch).forEach(a => { if (!a.paused) a.pause(); });
-  const a = ch[file] || (ch[file] = mkAudio(file));
-  try { a.currentTime = 0; a.play().catch(() => {}); } catch (e) {}
+  while (voices.length >= 2) { const v = voices.shift(); v && v.stop(); }
+  const v = play(file); if (v) { voices.push(v); if (v.src) v.src.onended = () => { voices = voices.filter(x => x !== v); }; }
 }
-function stopVoices() { VOICE.forEach(ch => Object.values(ch).forEach(a => a.pause())); }
+function stopVoices() { voices.forEach(v => v && v.stop()); voices = []; }
+// preload everything except the long BGM
+RIDERS.forEach(r => { load(r.nameSnd).catch(() => {}); load(r.ffrSnd).catch(() => {}); });
+['effect_touch.mp3','ring.mp3','final-kamen-ride-decade.mp3','attack.mp3','reset.mp3'].forEach(f => load(f).catch(() => {}));
 
 /* ---------- build grid once ---------- */
 const keySvg = {
@@ -353,10 +386,12 @@ $('#bgmBtn').addEventListener('click', () => {
   bgmOn = !bgmOn;
   $('#bgmBtn').classList.toggle('off', !bgmOn);
   $('#bgmBtn').classList.toggle('on', bgmOn);
+  if (bgmAudio) { bgmAudio.stop(); bgmAudio = null; }
   if (bgmOn) {
-    if (!bgmAudio) { bgmAudio = new Audio('assets/sounds/decade_bgm.mp3'); bgmAudio.loop = true; bgmAudio.volume = .5; }
-    bgmAudio.play().catch(() => {});
-  } else if (bgmAudio) bgmAudio.pause();
+    if (BUF['decade_bgm.mp3']) bgmAudio = play('decade_bgm.mp3', { loop: true, vol: .5 });
+    else load('decade_bgm.mp3').then(() => { if (bgmOn && !bgmAudio) bgmAudio = play('decade_bgm.mp3', { loop: true, vol: .5 }); })
+      .catch(() => { if (bgmOn && !bgmAudio) { const a = new Audio('assets/sounds/decade_bgm.mp3'); a.loop = true; a.volume = .5; a.play().catch(() => {}); bgmAudio = { stop() { a.pause(); } }; } });
+  }
 });
 hint.addEventListener('click', () => {
   const h = hint.classList.toggle('hidden');
